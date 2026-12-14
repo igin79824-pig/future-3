@@ -1,0 +1,2098 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>府城美食雙語小當家：s3m 互動規劃（三節課完整教學平台）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF6F0',
+            brick: {
+              DEFAULT: '#D9532F',
+              dark: '#B83D1D',
+              light: '#FDF0EC'
+            },
+            circuit: {
+              DEFAULT: '#0F766E',
+              dark: '#0B5A54',
+              light: '#E6F4F1'
+            },
+            scratch: {
+              event: '#FFBF00',
+              looks: '#9966FF',
+              sensing: '#5CB1D6',
+              op: '#59C059',
+              var: '#FF8C1A',
+              list: '#FF661A',
+              microbit: '#0FBD8C'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #FAF6F0;
+      color: #1c1917;
+    }
+
+    /* Scratch 3.0 積木擬真拼圖樣式 */
+    .scratch-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0px;
+      user-select: none;
+    }
+    .sb-block {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      position: relative;
+      line-height: 1.45;
+      margin-bottom: 2px;
+      border: 1px solid rgba(0, 0, 0, 0.16);
+    }
+    /* 頂部帽子積木 */
+    .sb-hat {
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding-top: 13px;
+    }
+    /* 積木凹凸卡榫視覺提示 */
+    .sb-block::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 16px;
+      width: 24px;
+      height: 5px;
+      border-bottom-left-radius: 4px;
+      border-bottom-right-radius: 4px;
+      background-color: inherit;
+      border-left: 1px solid rgba(0, 0, 0, 0.16);
+      border-right: 1px solid rgba(0, 0, 0, 0.16);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.22);
+      z-index: 2;
+    }
+    .sb-event { background-color: #FFBF00; color: #1c1917; box-shadow: 0 2px 0 #CC9900; }
+    .sb-looks { background-color: #9966FF; box-shadow: 0 2px 0 #774DCB; }
+    .sb-microbit { background-color: #0FBD8C; box-shadow: 0 2px 0 #0B8E69; }
+    .sb-sensing { background-color: #5CB1D6; box-shadow: 0 2px 0 #2E8EB8; }
+    .sb-var { background-color: #FF8C1A; box-shadow: 0 2px 0 #DB6E00; }
+    .sb-list { background-color: #FF661A; box-shadow: 0 2px 0 #E64D00; }
+    .sb-op { background-color: #59C059; box-shadow: 0 2px 0 #389438; }
+
+    .sb-pill-white {
+      background-color: #ffffff;
+      color: #1e293b;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.18);
+    }
+    .sb-pill-dropdown {
+      background-color: rgba(0, 0, 0, 0.2);
+      color: #ffffff;
+      padding: 2px 10px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .sb-reporter {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+
+    /* micro:bit 5x5 LED 陣列燈珠 */
+    .led-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background-color: #292524;
+      transition: background-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .led-dot.on {
+      background-color: #ef4444;
+      box-shadow: 0 0 8px #ef4444, 0 0 14px #f87171;
+    }
+
+    @keyframes shakeHardware {
+      0%, 100% { transform: rotate(0deg) translateX(0); }
+      15% { transform: rotate(-10deg) translateX(-4px); }
+      30% { transform: rotate(10deg) translateX(4px); }
+      45% { transform: rotate(-8deg) translateX(-3px); }
+      60% { transform: rotate(8deg) translateX(3px); }
+      75% { transform: rotate(-4deg); }
+    }
+    .animate-shake-hw {
+      animation: shakeHardware 0.55s ease-in-out;
+    }
+
+    @keyframes popUnlock {
+      0% { transform: scale(0.92); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    .animate-unlock {
+      animation: popUnlock 0.45s ease-out;
+    }
+
+    /* 列印專用 A4 排版樣式 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10.5pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .tab-section.print-active {
+        display: block !important;
+      }
+      .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl {
+        box-shadow: none !important;
+      }
+      input, select, textarea {
+        border: 1px solid #9ca3af !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部固定導覽列 + 總學習進度徽章 -->
+  <header class="sticky top-0 z-40 bg-stone-900 text-white shadow-lg border-b-4 border-brick">
+    <div class="max-w-7xl mx-auto px-4 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- 專題標題 -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brick to-amber-600 flex items-center justify-center text-2xl shadow-md shrink-0">
+            🏮
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-brick text-white">五年級彈性學習｜三節課完整實作版</span>
+              <span class="text-xs font-bold text-teal-300">Scratch 3.0 × micro:bit (s3m)</span>
+            </div>
+            <h1 class="text-base sm:text-xl font-black tracking-tight mt-0.5">府城美食雙語小當家：s3m 互動規劃（三節課完整教學平台）</h1>
+          </div>
+        </div>
+
+        <!-- 即時總進度徽章 & 工具操作 -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2.5 bg-white/10 px-3.5 py-1.5 rounded-2xl border border-white/15">
+            <span class="text-xs font-bold text-amber-200">總任務達成率</span>
+            <div class="w-24 sm:w-28 h-2.5 bg-white/15 rounded-full overflow-hidden">
+              <div id="header-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <span id="header-progress-badge" class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-black">0% (0/11)</span>
+          </div>
+
+          <button onclick="window.print()" class="no-print inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-circuit hover:bg-circuit-dark text-white text-xs font-bold shadow transition cursor-pointer">
+            <span>🖨️</span>
+            <span>列印本頁</span>
+          </button>
+
+          <button onclick="openResetModal()" class="no-print inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/10 hover:bg-red-600/80 text-white/90 text-xs font-bold transition cursor-pointer" title="重設所有儲存資料">
+            <span>🔄 重設</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 五大分頁導覽按鈕 -->
+      <nav class="no-print mt-3 pt-2.5 border-t border-white/15 flex flex-wrap gap-1.5" aria-label="五大核心頁面導覽">
+        <button onclick="switchTab('tab1')" id="btn-tab1" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-brick text-white shadow">
+          1. 課程總覽
+        </button>
+        <button onclick="switchTab('tab2')" id="btn-tab2" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-white/10 text-white hover:bg-white/20">
+          2. 40 分鐘細部時間規劃
+        </button>
+        <button onclick="switchTab('tab3')" id="btn-tab3" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-white/10 text-white hover:bg-white/20">
+          3. 互動學習單與詞庫匯出
+        </button>
+        <button onclick="switchTab('tab4')" id="btn-tab4" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-white/10 text-white hover:bg-white/20">
+          4. 表現任務與積木圖解及模擬器
+        </button>
+        <button onclick="switchTab('tab5')" id="btn-tab5" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-white/10 text-white hover:bg-white/20">
+          5. 自主檢核表與數位徽章
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast 輕量提示 -->
+  <div id="toast-box" class="no-print fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="bg-stone-900 text-white px-4 py-3 rounded-2xl shadow-xl border-2 border-brick flex items-center gap-2 text-sm font-bold">
+      <span id="toast-icon">✅</span>
+      <span id="toast-msg">已儲存變更</span>
+    </div>
+  </div>
+
+  <!-- 自訂重設確認對話框（不使用 alert/confirm） -->
+  <div id="reset-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-brick">
+      <div class="flex items-center gap-3 text-brick mb-3">
+        <span class="text-3xl">⚠️</span>
+        <h3 class="text-lg font-black">確定要清除所有學習單與檢核紀錄嗎？</h3>
+      </div>
+      <p class="text-sm text-stone-600 mb-6 leading-relaxed">
+        清除後，你在「互動學習單」填寫的班級姓名、美食菜單、藍圖配對以及「自主檢核表」的打勾紀錄與徽章進度都會恢復成初始狀態。
+      </p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-sm cursor-pointer">
+          取消保留
+        </button>
+        <button onclick="confirmResetAll()" class="px-4 py-2.5 rounded-xl bg-brick hover:bg-brick-dark text-white font-bold text-sm shadow cursor-pointer">
+          確定全部重設
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主內容區塊 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-8">
+
+    <!-- =======================================================================
+         TAB 1: 課程總覽 (Course Overview)
+    ======================================================================== -->
+    <section id="section-tab1" class="tab-section print-active space-y-6">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-br from-brick via-orange-700 to-stone-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+        <div class="relative z-10 max-w-3xl space-y-3">
+          <div class="inline-flex items-center gap-2 bg-white/15 border border-white/25 px-3 py-1 rounded-full text-xs font-bold text-amber-200">
+            <span>🚀 三節課高密度實作架構｜零試玩冗時，100% 專注規劃、寫程式與盲抽</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black leading-snug">
+            府城美食雙語小當家：s3m 互動規劃｜三節課完整教學平台
+          </h2>
+          <p class="text-sm sm:text-base text-amber-50 leading-relaxed">
+            外國朋友來到臺南，面對牛肉湯、蝦捲、棺材板、小卷米粉與芒果冰不知道怎麼選嗎？本課程精煉為 <strong>3 節課（共 120 分鐘）</strong>，省去冗長試玩時間，將每一分鐘都投入「雙語詞庫建立、s3m 軟硬體藍圖規劃、清單與變數實作、圖片造型連動」以及最終的「驚喜盲抽發表」！
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3 no-print">
+            <button onclick="switchTab('tab2')" class="px-5 py-2.5 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-sm shadow-lg transition cursor-pointer">
+              ⏱️ 進入 40 分鐘時間規劃與計時器
+            </button>
+            <button onclick="switchTab('tab4')" class="px-4 py-2.5 rounded-2xl bg-white/20 hover:bg-white/30 text-white font-bold text-sm transition cursor-pointer">
+              🎲 體驗 s3m 語音盲抽模擬器
+            </button>
+          </div>
+        </div>
+        <div class="hidden lg:flex absolute right-8 bottom-4 text-8xl opacity-20 select-none">
+          🍲🍤🍧
+        </div>
+      </div>
+
+      <!-- 互動式 s3m 軟硬體橋接架構圖 -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-stone-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-black text-circuit uppercase tracking-wider">INTERACTIVE S3M ARCHITECTURE</span>
+            <h3 class="text-xl font-black text-stone-900">s3m 軟硬體整合橋接架構圖（點擊任一互動節點查看運作原理）</h3>
+          </div>
+          <span class="text-xs font-bold text-stone-500">Scratch 3.0 (s3) + micro:bit (m)</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-11 gap-4 items-stretch">
+          <!-- 左側：micro:bit 硬體端 -->
+          <div class="lg:col-span-5 rounded-3xl p-5 bg-circuit-light/70 border-2 border-circuit/40 space-y-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-10 h-10 rounded-xl bg-circuit text-white flex items-center justify-center text-xl font-black">📟</span>
+              <div>
+                <span class="text-xs font-black text-circuit">硬體端｜micro:bit 開發板</span>
+                <h4 class="font-black text-stone-900">實體感測輸入 & 5×5 LED 輸出</h4>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <button onclick="inspectArchNode('btnA')" class="w-full text-left p-3 rounded-2xl bg-white hover:bg-teal-50 border border-circuit/30 transition cursor-pointer flex items-center justify-between">
+                <span class="text-sm font-black text-stone-800">🔘 按鈕 A（Add Food）</span>
+                <span class="text-xs font-bold text-circuit">點擊查看說明 →</span>
+              </button>
+              <button onclick="inspectArchNode('btnB')" class="w-full text-left p-3 rounded-2xl bg-white hover:bg-teal-50 border border-circuit/30 transition cursor-pointer flex items-center justify-between">
+                <span class="text-sm font-black text-stone-800">🔘 按鈕 B（Clear List）</span>
+                <span class="text-xs font-bold text-circuit">點擊查看說明 →</span>
+              </button>
+              <button onclick="inspectArchNode('shake')" class="w-full text-left p-3 rounded-2xl bg-white hover:bg-teal-50 border border-circuit/30 transition cursor-pointer flex items-center justify-between">
+                <span class="text-sm font-black text-stone-800">📳 晃動感測（Shake / Move）</span>
+                <span class="text-xs font-bold text-circuit">點擊查看說明 →</span>
+              </button>
+              <button onclick="inspectArchNode('led')" class="w-full text-left p-3 rounded-2xl bg-white hover:bg-teal-50 border border-circuit/30 transition cursor-pointer flex items-center justify-between">
+                <span class="text-sm font-black text-stone-800">💡 5×5 紅色 LED 矩陣</span>
+                <span class="text-xs font-bold text-circuit">點擊查看說明 →</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 中間：藍牙雙向橋接 -->
+          <div class="lg:col-span-1 flex lg:flex-col items-center justify-center py-2">
+            <div class="px-3 py-2 rounded-2xl bg-stone-900 text-amber-300 text-xs font-black text-center shadow">
+              <div>藍牙</div>
+              <div class="text-base my-0.5">⇄</div>
+              <div>Scratch Link</div>
+            </div>
+          </div>
+
+          <!-- 右側：Scratch 3.0 軟體端 -->
+          <div class="lg:col-span-5 rounded-3xl p-5 bg-brick-light/70 border-2 border-brick/40 space-y-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-10 h-10 rounded-xl bg-brick text-white flex items-center justify-center text-xl font-black">🐱</span>
+              <div>
+                <span class="text-xs font-black text-brick">軟體端｜Scratch 3.0 互動舞台</span>
+                <h4 class="font-black text-stone-900">清單資料庫、動態變數 & 聲光輸出</h4>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <button onclick="inspectArchNode('list')" class="w-full text-left p-3 rounded-2xl bg-white hover:bg-orange-50 border border-brick/30 transition cursor-pointer flex items-center justify-between">
+                <span class="text-sm font-black text-stone-800">📋 臺南美食清單（List Database）</span>
+                <span class="text-xs font-bold text-brick">點擊查看說明 →</span>
+              </button>
+              <button onclick="inspectArchNode('var')" class="w-full text-left p-3 rounded-2xl bg-white hover:bg-orange-50 border border-brick/30 transition cursor-pointer flex items-center justify-between">
+                <span class="text-sm font-black text-stone-800">🎟️ 隨機美食編號（Variable）</span>
+                <span class="text-xs font-bold text-brick">點擊查看說明 →</span>
+              </button>
+              <button onclick="inspectArchNode('costume')" class="w-full text-left p-3 rounded-2xl bg-white hover:bg-orange-50 border border-brick/30 transition cursor-pointer flex items-center justify-between">
+                <span class="text-sm font-black text-stone-800">🖼️ 角色造型切換（1–5 號小吃圖）</span>
+                <span class="text-xs font-bold text-brick">點擊查看說明 →</span>
+              </button>
+              <button onclick="inspectArchNode('speech')" class="w-full text-left p-3 rounded-2xl bg-white hover:bg-orange-50 border border-brick/30 transition cursor-pointer flex items-center justify-between">
+                <span class="text-sm font-black text-stone-800">💬 對話框 & Web Speech 語音播報</span>
+                <span class="text-xs font-bold text-brick">點擊查看說明 →</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 節點互動說明面板 -->
+        <div id="arch-detail-box" class="p-4 rounded-2xl bg-stone-900 text-white text-sm flex items-start gap-3">
+          <span class="text-xl">💡</span>
+          <div>
+            <p id="arch-detail-title" class="font-black text-amber-300">點擊上方任一硬體或軟體方塊，檢視它在三節課中的實作角色！</p>
+            <p id="arch-detail-desc" class="text-stone-300 text-xs sm:text-sm mt-1 leading-relaxed">
+              s3m 代表「Scratch 3.0 + micro:bit」。硬體端負責接收真實世界的按鈕與晃動動作，軟體端負責儲存美食清單、抽出隨機號碼並同步切換圖片與語音。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 三節課精華學習推進卡片 -->
+      <div class="space-y-3">
+        <h3 class="text-xl font-black text-stone-900 flex items-center gap-2">
+          <span>📅</span>
+          <span>三節課實作推進路線圖（每節 40 分鐘，零試玩冗時）</span>
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- 第 1 節 -->
+          <div onclick="jumpToSessionPlan(1)" class="bg-white rounded-3xl p-6 shadow-sm border-2 border-stone-200 hover:border-brick transition cursor-pointer flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-3 py-1 rounded-full bg-brick-light text-brick text-xs font-black">第 1 節｜40 分鐘</span>
+                <span id="ov-s1-count" class="text-xs font-bold text-stone-500">0/3 完成</span>
+              </div>
+              <h4 class="text-lg font-black text-stone-900 group-hover:text-brick transition">藍圖規劃與綠旗說明</h4>
+              <ul class="mt-3 space-y-1.5 text-xs sm:text-sm text-stone-600">
+                <li>• <strong>0–12m：</strong>建立 5 項府城小吃雙語詞庫</li>
+                <li>• <strong>12–22m：</strong>規劃 s3m 軟硬體互動藍圖</li>
+                <li>• <strong>22–40m：</strong>上機啟動範本、檢查造型並拼組綠旗三行說明存檔</li>
+              </ul>
+            </div>
+            <div class="mt-5 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-bold text-brick">
+              <span>查看第 1 節細部時間表</span>
+              <span>→</span>
+            </div>
+          </div>
+
+          <!-- 第 2 節 -->
+          <div onclick="jumpToSessionPlan(2)" class="bg-white rounded-3xl p-6 shadow-sm border-2 border-stone-200 hover:border-circuit transition cursor-pointer flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-3 py-1 rounded-full bg-circuit-light text-circuit text-xs font-black">第 2 節｜40 分鐘</span>
+                <span id="ov-s2-count" class="text-xs font-bold text-stone-500">0/4 完成</span>
+              </div>
+              <h4 class="text-lg font-black text-stone-900 group-hover:text-circuit transition">藍牙連線與按鈕 A/B 清單</h4>
+              <ul class="mt-3 space-y-1.5 text-xs sm:text-sm text-stone-600">
+                <li>• <strong>0–10m：</strong>micro:bit 藍牙連線核對五碼代號</li>
+                <li>• <strong>10–25m：</strong>拼組按鈕 A 新增與按鈕 B 清空積木</li>
+                <li>• <strong>25–35m：</strong>手動測試 A/B 並右鍵一秒匯入 <code>.txt</code></li>
+                <li>• <strong>35–40m：</strong>核對清單順序並存檔</li>
+              </ul>
+            </div>
+            <div class="mt-5 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-bold text-circuit">
+              <span>查看第 2 節細部時間表</span>
+              <span>→</span>
+            </div>
+          </div>
+
+          <!-- 第 3 節 -->
+          <div onclick="jumpToSessionPlan(3)" class="bg-white rounded-3xl p-6 shadow-sm border-2 border-stone-200 hover:border-purple-600 transition cursor-pointer flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-black">第 3 節｜40 分鐘</span>
+                <span id="ov-s3-count" class="text-xs font-bold text-stone-500">0/4 完成</span>
+              </div>
+              <h4 class="text-lg font-black text-stone-900 group-hover:text-purple-700 transition">隨機抽籤、換圖與盲抽完成</h4>
+              <ul class="mt-3 space-y-1.5 text-xs sm:text-sm text-stone-600">
+                <li>• <strong>0–10m：</strong>號碼牌（變數）與菜單本（清單）原理</li>
+                <li>• <strong>10–25m：</strong>拼組 <code>當移動</code> 與 <code>隨機取數 1 到 清單的長度</code></li>
+                <li>• <strong>25–35m：</strong>加入 <code>造型換成</code> 與 <code>說出</code> 圖文連動</li>
+                <li>• <strong>35–40m：</strong>晃動 5 次實測、隱藏清單切換盲抽並最終存檔</li>
+              </ul>
+            </div>
+            <div class="mt-5 pt-3 border-t border-stone-100 flex items-center justify-between text-xs font-bold text-purple-700">
+              <span>查看第 3 節細部時間表</span>
+              <span>→</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 三大易錯地雷防呆卡 -->
+      <div class="bg-amber-50/90 rounded-3xl p-6 border-2 border-amber-300 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-lg font-black text-stone-900 flex items-center gap-2">
+            <span>🛡️</span>
+            <span>三大易錯地雷防呆卡（上課最常拿錯的積木比一比）</span>
+          </h3>
+          <span class="text-xs font-bold text-amber-800">口訣：算幾道菜找「的長度」，唸哪道菜找「的第 ( ) 項」</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <!-- 地雷 1 -->
+          <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-xs space-y-2">
+            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-red-100 text-red-700 text-xs font-black">地雷 1｜清單積木三胞胎</span>
+            <h4 class="font-black text-stone-900"><code>清單的長度</code> vs. <code>清單的第( )項</code></h4>
+            <ul class="text-xs text-stone-600 space-y-1.5 leading-relaxed">
+              <li>• <strong class="text-emerald-700"><code>清單 [臺南美食清單] 的長度</code>：</strong>吐出<strong>數字</strong>（如 <code>5</code>），專放綠色 <code>隨機取數 1 到 ( )</code>。</li>
+              <li>• <strong class="text-brick"><code>清單 [臺南美食清單] 的第 ( ) 項</code>：</strong>吐出<strong>單一英文菜名</strong>（如 <code>beef soup</code>），專放 <code>說出</code> 積木。</li>
+              <li>• <strong class="text-stone-500"><code>臺南美食清單</code>（整塊）：</strong>吐出全部菜名連在一起，本專題<strong>不會用到</strong>！</li>
+            </ul>
+          </div>
+
+          <!-- 地雷 2 -->
+          <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-xs space-y-2">
+            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-orange-100 text-brick text-xs font-black">地雷 2｜變數下拉選單</span>
+            <h4 class="font-black text-stone-900"><code>隨機美食編號</code> vs. <code>my variable</code></h4>
+            <ul class="text-xs text-stone-600 space-y-1.5 leading-relaxed">
+              <li>• 拉出橘色 <code>變數 [my variable ▾] 設為...</code> 時，<strong>務必點下拉選單改成 <code>隨機美食編號</code></strong>！</li>
+              <li>• 若忘記改選，抽出的號碼會存進 <code>my variable</code>，而後面的換圖與說出永遠讀到 <code>0</code>，導致畫面完全不動。</li>
+            </ul>
+          </div>
+
+          <!-- 地雷 3 -->
+          <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-xs space-y-2">
+            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-purple-100 text-purple-800 text-xs font-black">地雷 3｜造型排序與盲抽模式</span>
+            <h4 class="font-black text-stone-900">圖文順序對齊＆發表前隱藏清單</h4>
+            <ul class="text-xs text-stone-600 space-y-1.5 leading-relaxed">
+              <li>• 角色「造型」分頁由上而下 <strong>1～5 號圖片</strong>，必須與清單第 1～5 行完全一致（如第 1 張牛肉湯配第 1 行 <code>beef soup</code>）。</li>
+              <li>• 第 3 節最後 5 分鐘，務必到橘色變數區<strong>取消勾選</strong>清單與變數，切換成驚喜「盲抽模式」！</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: 40 分鐘細部時間規劃 (40-Minute Detailed Time Planning + Timer)
+    ======================================================================== -->
+    <section id="section-tab2" class="tab-section hidden space-y-6">
+      <!-- 頂部控制列：節次選擇 + 課堂投影倒數計時器 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- 左側：節次切換面板 -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-6 shadow-sm border-l-8 border-brick flex flex-col justify-between space-y-4">
+          <div>
+            <span class="text-xs font-black text-brick uppercase tracking-wider">40-MINUTE HANDS-ON PACING</span>
+            <h2 class="text-2xl font-black text-stone-900 mt-1">40 分鐘細部時間規劃（全時段實作導向）</h2>
+            <p class="text-sm text-stone-600 mt-1">
+              本課程完全移除試玩冗時，將 40 分鐘精準分配給規劃、拼組積木、測試與存檔。請點選下方按鈕檢視單節詳細分工或全三節對照總表：
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="selectPlanView(1)" id="plan-btn-1" class="plan-view-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-stone-900 text-white shadow cursor-pointer">
+              第 1 節（藍圖與綠旗）
+            </button>
+            <button onclick="selectPlanView(2)" id="plan-btn-2" class="plan-view-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer">
+              第 2 節（連線與清單）
+            </button>
+            <button onclick="selectPlanView(3)" id="plan-btn-3" class="plan-view-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer">
+              第 3 節（抽籤與盲抽）
+            </button>
+            <button onclick="selectPlanView('all')" id="plan-btn-all" class="plan-view-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer">
+              📊 全三節對照總表
+            </button>
+          </div>
+        </div>
+
+        <!-- 右側：教師投影用課堂倒數計時器 -->
+        <div class="lg:col-span-5 bg-stone-900 text-white rounded-3xl p-6 shadow-lg border-2 border-circuit flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-teal-300 flex items-center gap-1.5">
+              <span>⏲️</span>
+              <span>教師投影用・課堂任務倒數計時器</span>
+            </span>
+            <span id="timer-status-tag" class="px-2.5 py-0.5 rounded-full bg-white/10 text-amber-300 text-xs font-bold">待機中</span>
+          </div>
+
+          <div class="my-3 text-center">
+            <div id="timer-display" class="font-mono text-4xl sm:text-5xl font-black tracking-wider text-white">
+              40:00
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <!-- 快速預設時間鈕 -->
+            <div class="grid grid-cols-4 gap-1.5">
+              <button onclick="setTimerPreset(40)" class="py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">40:00</button>
+              <button onclick="setTimerPreset(15)" class="py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">15:00</button>
+              <button onclick="setTimerPreset(10)" class="py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">10:00</button>
+              <button onclick="setTimerPreset(5)" class="py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">05:00</button>
+            </div>
+            <!-- 開始 / 暫停 / 重設 -->
+            <div class="flex gap-2">
+              <button id="timer-start-btn" onclick="toggleTimer()" class="flex-1 py-2.5 rounded-xl bg-circuit hover:bg-circuit-dark text-white text-xs sm:text-sm font-black shadow cursor-pointer">
+                ▶ 開始計時
+              </button>
+              <button onclick="resetTimer()" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold cursor-pointer">
+                ↺ 重設
+              </button>
+              <button onclick="playGentleChime()" class="px-3 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-bold cursor-pointer" title="試聽提示鈴聲">
+                🔔
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 動態渲染的時間規劃詳情區 -->
+      <div id="plan-content-container" class="space-y-5">
+        <!-- 由 JS 動態產生 -->
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 3: 互動學習單與詞庫匯出 (Interactive Worksheet & .txt Export)
+    ======================================================================== -->
+    <section id="section-tab3" class="tab-section hidden space-y-6">
+      <!-- 頂部學生基本資料與快捷按鈕 -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border-l-8 border-circuit space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-black text-circuit uppercase tracking-wider">INTERACTIVE WORKSHEET & UTF-8 .TXT EXPORT</span>
+            <h2 class="text-2xl font-black text-stone-900 mt-1">互動學習單與 <code>01_臺南美食詞庫.txt</code> 匯出器</h2>
+          </div>
+          <div class="no-print flex flex-wrap gap-2">
+            <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold shadow cursor-pointer">
+              🖨️ 列印 A4 紙本學習單
+            </button>
+          </div>
+        </div>
+
+        <!-- 學生基本資料輸入列（自動儲存於 localStorage） -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-cream p-4 rounded-2xl border border-stone-200">
+          <div>
+            <label for="ws-class" class="block text-xs font-black text-stone-600 mb-1">班級</label>
+            <input id="ws-class" type="text" placeholder="例如：501" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-circuit" />
+          </div>
+          <div>
+            <label for="ws-seat" class="block text-xs font-black text-stone-600 mb-1">座號</label>
+            <input id="ws-seat" type="text" placeholder="例如：08" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-circuit" />
+          </div>
+          <div>
+            <label for="ws-name" class="block text-xs font-black text-stone-600 mb-1">學生姓名</label>
+            <input id="ws-name" type="text" placeholder="輸入你的姓名" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-circuit" />
+          </div>
+          <div>
+            <label for="ws-group" class="block text-xs font-black text-stone-600 mb-1">組別／夥伴</label>
+            <input id="ws-group" type="text" placeholder="例如：第 3 組" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-circuit" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 任務一：5 項府城美食雙語詞庫規劃表 + .txt 匯出 -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-stone-200 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-lg bg-brick text-white text-xs font-black">任務一（第 1 節 0–12 分鐘）</span>
+            <h3 class="text-lg font-black text-stone-900 mt-1">5 項府城美食雙語詞庫規劃表（對應角色造型 1～5 號）</h3>
+          </div>
+          <div class="no-print flex flex-wrap gap-2">
+            <button onclick="fillStandardFiveDishes()" class="px-3.5 py-2 rounded-xl bg-brick hover:bg-brick-dark text-white text-xs font-bold shadow cursor-pointer">
+              ✨ 填入標準五項詞庫
+            </button>
+            <button onclick="addSixthDish()" id="add-6th-btn" class="px-3.5 py-2 rounded-xl bg-circuit hover:bg-circuit-dark text-white text-xs font-bold shadow cursor-pointer">
+              + 新增第 6 道私房菜（進階挑戰）
+            </button>
+            <button onclick="clearDishRows()" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold cursor-pointer">
+              清空重填
+            </button>
+          </div>
+        </div>
+
+        <!-- 詞庫表格 -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-stone-900 text-white">
+                <th class="p-3 rounded-tl-xl w-20 text-center">編號</th>
+                <th class="p-3 w-40">中文小吃名稱</th>
+                <th class="p-3 w-52">食材意譯英文（匯入清單用）</th>
+                <th class="p-3 rounded-tr-xl">一句話推薦亮點</th>
+              </tr>
+            </thead>
+            <tbody id="worksheet-dish-tbody" class="divide-y divide-stone-200">
+              <!-- JS 動態產生 -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 真實 UTF-8 .txt 匯出與即時預覽區 -->
+        <div class="no-print grid grid-cols-1 lg:grid-cols-12 gap-5 items-center bg-circuit-light/60 p-5 rounded-2xl border-2 border-circuit/30">
+          <div class="lg:col-span-7 space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">📄</span>
+              <h4 class="font-black text-stone-900">Scratch 3.0 清單專用詞庫檔匯出（UTF-8 純文字）</h4>
+            </div>
+            <p class="text-xs text-stone-600 leading-relaxed">
+              第 2 節課時，在 Scratch 舞台的「臺南美食清單」框內按<strong>滑鼠右鍵 $\rightarrow$「匯入」</strong>，選擇下載好的 <code>01_臺南美食詞庫.txt</code>，就能一秒載入全部英文單字（自動去除編號與空白行）！
+            </p>
+            <div class="pt-1">
+              <button onclick="exportRealTxtFile()" class="px-5 py-3 rounded-2xl bg-circuit hover:bg-circuit-dark text-white text-xs sm:text-sm font-black shadow-lg transition cursor-pointer inline-flex items-center gap-2">
+                <span>📥</span>
+                <span>下載 01_臺南美食詞庫.txt</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div class="bg-stone-900 text-emerald-300 rounded-2xl p-4 font-mono text-xs shadow-inner">
+              <div class="flex items-center justify-between text-stone-400 border-b border-stone-700 pb-1.5 mb-2">
+                <span>01_臺南美食詞庫.txt（即時內容預覽）</span>
+                <span id="txt-line-count" class="text-amber-300 font-bold">5 行</span>
+              </div>
+              <pre id="txt-live-preview" class="leading-relaxed whitespace-pre-wrap text-emerald-300 min-h-[96px]">beef soup
+shrimp roll
+coffin bread
+squid rice noodles
+mango shaved ice</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 任務二：s3m 軟硬體互動規劃藍圖 -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-stone-200 space-y-4">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-lg bg-circuit text-white text-xs font-black">任務二（第 1 節 12–22 分鐘）</span>
+          <h3 class="text-lg font-black text-stone-900 mt-1">s3m 軟硬體互動規劃藍圖（將硬體輸入與軟體反應連起來）</h3>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-circuit text-white">
+                <th class="p-3 rounded-tl-xl w-1/3">micro:bit 硬體動作（輸入觸發）</th>
+                <th class="p-3 w-1/2">Scratch 3.0 軟體與舞台反應（處理輸出）</th>
+                <th class="p-3 rounded-tr-xl w-28 text-center">自我核對</th>
+              </tr>
+            </thead>
+            <tbody id="blueprint-match-tbody" class="divide-y divide-stone-200">
+              <!-- JS 動態產生互動下拉配對 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 4: 表現任務與 Scratch 3.0 積木圖解及模擬器
+    ======================================================================== -->
+    <section id="section-tab4" class="tab-section hidden space-y-6">
+      <!-- 標題說明 -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border-l-8 border-purple-600">
+        <span class="text-xs font-black text-purple-700 uppercase tracking-wider">PERFORMANCE TASKS, SCRATCH 3.0 BLOCKS & SIMULATOR</span>
+        <h2 class="text-2xl font-black text-stone-900 mt-1">表現任務、Scratch 3.0 積木圖解與 s3m 語音盲抽模擬器</h2>
+        <p class="text-sm text-stone-600 mt-1">
+          左側對照三節課的積木拼組顏色與嵌套結構，右側立即使用「語音盲抽模擬器」測試你在學習單設定的府城小吃！
+        </p>
+      </div>
+
+      <!-- 主雙欄排版：左側積木圖解 / 右側互動模擬器 -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- 左側欄（7 欄）：三節課表現任務與高還原度 Scratch 3.0 積木圖解 -->
+        <div class="xl:col-span-7 space-y-5">
+          <!-- 第 1 節積木卡片 -->
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-stone-200 space-y-3 overflow-x-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-brick-light text-brick text-xs font-black">第 1 節表現任務｜開機操作說明積木</span>
+              <span class="text-xs font-bold text-stone-400">事件（黃）＋ 外觀（紫）</span>
+            </div>
+            <p class="text-xs text-stone-600">點擊電腦綠旗時，角色依序說明按鈕 A、按鈕 B 與晃動的功能：</p>
+            <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200">
+              <div class="scratch-stack">
+                <div class="sb-block sb-event sb-hat">當 🚩 綠旗 被點擊</div>
+                <div class="sb-block sb-looks">說出 <span class="sb-pill-white">按下 micro:bit 按鈕 A，新增臺南美食</span> 持續 <span class="sb-pill-white">1.5</span> 秒</div>
+                <div class="sb-block sb-looks">說出 <span class="sb-pill-white">按下 micro:bit 按鈕 B，清空美食清單</span> 持續 <span class="sb-pill-white">1.5</span> 秒</div>
+                <div class="sb-block sb-looks">說出 <span class="sb-pill-white">晃動 micro:bit，隨機推薦臺南小吃</span> 持續 <span class="sb-pill-white">1.5</span> 秒</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 第 2 節積木卡片 -->
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-stone-200 space-y-4 overflow-x-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-circuit-light text-circuit text-xs font-black">第 2 節表現任務｜實體按鈕 A 新增 & 按鈕 B 清空</span>
+              <span class="text-xs font-bold text-stone-400">micro:bit（綠）＋ 偵測（淺藍）＋ 清單（深橘紅）</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-stone-50 p-4 rounded-2xl border border-stone-200">
+              <!-- 按鈕 A -->
+              <div class="space-y-2">
+                <span class="text-xs font-black text-circuit">腳本 A：新增美食到清單</span>
+                <div class="scratch-stack">
+                  <div class="sb-block sb-microbit sb-hat">📟 當 <span class="sb-pill-dropdown">A ▾</span> 按鈕被按下</div>
+                  <div class="sb-block sb-sensing">詢問 <span class="sb-pill-white">請輸入臺南美食英文（如 beef soup）</span> 並等待</div>
+                  <div class="sb-block sb-list">添加 <span class="sb-reporter sb-sensing">詢問的答案</span> 到 <span class="sb-pill-dropdown">臺南美食清單 ▾</span></div>
+                  <div class="sb-block sb-microbit">📟 顯示文字 <span class="sb-reporter sb-sensing">詢問的答案</span></div>
+                  <div class="sb-block sb-looks">說出 <span class="sb-reporter sb-sensing">詢問的答案</span> 持續 <span class="sb-pill-white">2</span> 秒</div>
+                </div>
+              </div>
+
+              <!-- 按鈕 B -->
+              <div class="space-y-2">
+                <span class="text-xs font-black text-brick">腳本 B：清空全部清單</span>
+                <div class="scratch-stack">
+                  <div class="sb-block sb-microbit sb-hat">📟 當 <span class="sb-pill-dropdown">B ▾</span> 按鈕被按下</div>
+                  <div class="sb-block sb-list">刪除 <span class="sb-pill-dropdown">臺南美食清單 ▾</span> 的全部項目</div>
+                  <div class="sb-block sb-looks">說出 <span class="sb-pill-white">清單已清空！</span> 持續 <span class="sb-pill-white">1.5</span> 秒</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 第 3 節積木卡片（重點標註） -->
+          <div class="bg-white rounded-3xl p-6 shadow-sm border-2 border-purple-300 space-y-4 overflow-x-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-black">第 3 節表現任務｜晃動隨機抽籤、換圖與說出菜名</span>
+              <span class="text-xs font-black text-brick">★ 務必核對兩個關鍵積木</span>
+            </div>
+
+            <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200">
+              <div class="scratch-stack">
+                <div class="sb-block sb-microbit sb-hat">📟 當 <span class="sb-pill-dropdown">移動 ▾</span></div>
+                <div class="sb-block sb-var ring-2 ring-amber-400">
+                  將 <span class="sb-pill-dropdown font-black underline decoration-amber-300">隨機美食編號 ▾</span> 設為
+                  <span class="sb-reporter sb-op">
+                    從 <span class="sb-pill-white">1</span> 到
+                    <span class="sb-reporter sb-list ring-2 ring-white">清單 <span class="sb-pill-dropdown">臺南美食清單 ▾</span> 的長度</span>
+                    隨機取數
+                  </span>
+                </div>
+                <div class="sb-block sb-looks">造型換成 <span class="sb-reporter sb-var">隨機美食編號</span></div>
+                <div class="sb-block sb-looks">
+                  說出
+                  <span class="sb-reporter sb-list">清單 <span class="sb-pill-dropdown">臺南美食清單 ▾</span> 的第 <span class="sb-reporter sb-var">隨機美食編號</span> 項</span>
+                  持續 <span class="sb-pill-white">2</span> 秒
+                </div>
+              </div>
+            </div>
+
+            <!-- 重點 Callout 提示框 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-stone-800">
+                <p class="font-black text-amber-900">🔑 重點 1：<code>清單 [臺南美食清單 ▾] 的長度</code></p>
+                <p class="mt-1 leading-relaxed">放在綠色「隨機取數」右側，會自動算出清單有幾道菜（數字 5 或 6），不可誤放「第 1 項」！</p>
+              </div>
+              <div class="p-3 rounded-xl bg-purple-50 border border-purple-300 text-stone-800">
+                <p class="font-black text-purple-900">🔑 重點 2：<code>隨機美食編號</code> 總指揮官</p>
+                <p class="mt-1 leading-relaxed">先抽一次號碼存進變數，同時指揮「造型換成」與「清單的第...項」，確保圖片與菜名 100% 同步！</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側欄（5 欄）：互動式 s3m 語音與盲抽模擬器 -->
+        <div class="xl:col-span-5 bg-stone-900 text-white rounded-3xl p-6 shadow-xl border-2 border-circuit space-y-5 sticky top-24">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-black text-teal-300 uppercase">LIVE S3M SIMULATOR</span>
+              <h3 class="text-lg font-black">s3m 語音與盲抽體驗模擬器</h3>
+            </div>
+            <!-- 語音開關 -->
+            <button id="voice-toggle-btn" onclick="toggleVoiceMute()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-amber-300 cursor-pointer">
+              🔊 語音播報：開啟
+            </button>
+          </div>
+
+          <!-- 模式切換開關：測試模式 vs 盲抽發表模式 -->
+          <div class="bg-white/10 p-2 rounded-2xl flex gap-1.5">
+            <button onclick="setSimMode('test')" id="sim-mode-test" class="flex-1 py-2 px-3 rounded-xl text-xs font-black bg-circuit text-white shadow transition cursor-pointer">
+              🛠️ 測試模式（顯示清單與變數）
+            </button>
+            <button onclick="setSimMode('blind')" id="sim-mode-blind" class="flex-1 py-2 px-3 rounded-xl text-xs font-black text-stone-300 hover:text-white transition cursor-pointer">
+              🎁 盲抽發表模式（隱藏清單）
+            </button>
+          </div>
+
+          <!-- 互動式 micro:bit 硬體開發板 -->
+          <div id="microbit-hw-card" class="bg-stone-800 rounded-3xl p-5 border-2 border-stone-700 space-y-4">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-teal-400">📟 micro:bit v2 開發板</span>
+              <span id="sim-led-marquee" class="font-mono text-red-400 font-black">READY</span>
+            </div>
+
+            <!-- 5x5 紅色 LED 燈矩陣 + A/B 實體按鈕 -->
+            <div class="flex items-center justify-between gap-3">
+              <button onclick="simHardwareBtnA()" class="w-14 h-14 rounded-2xl bg-stone-700 hover:bg-circuit active:scale-95 border-2 border-stone-500 flex flex-col items-center justify-center shadow cursor-pointer transition" title="按下按鈕 A 新增美食">
+                <span class="w-4 h-4 rounded-full bg-stone-900 border border-stone-400 mb-1"></span>
+                <span class="text-xs font-black">A 新增</span>
+              </button>
+
+              <!-- 5x5 LED Matrix -->
+              <div id="led-matrix-grid" class="grid grid-cols-5 gap-1.5 p-3 rounded-2xl bg-stone-950 border border-stone-700 shadow-inner">
+                <!-- 25 顆 LED 由 JS 產生 -->
+              </div>
+
+              <button onclick="simHardwareBtnB()" class="w-14 h-14 rounded-2xl bg-stone-700 hover:bg-brick active:scale-95 border-2 border-stone-500 flex flex-col items-center justify-center shadow cursor-pointer transition" title="按下按鈕 B 清空清單">
+                <span class="w-4 h-4 rounded-full bg-stone-900 border border-stone-400 mb-1"></span>
+                <span class="text-xs font-black">B 清空</span>
+              </button>
+            </div>
+
+            <!-- 按鈕 A 模擬輸入列 -->
+            <div id="sim-hw-ask-panel" class="hidden bg-sky-950/90 border border-sky-500 rounded-2xl p-3 space-y-2">
+              <label for="sim-hw-input" class="block text-xs font-bold text-sky-200">請輸入臺南美食英文（如 <code>bubble tea</code>）：</label>
+              <div class="flex gap-2">
+                <input id="sim-hw-input" type="text" placeholder="輸入英文單字..." class="flex-1 px-3 py-1.5 rounded-xl bg-white text-stone-900 text-xs font-bold focus:outline-none" onkeydown="if(event.key==='Enter') confirmSimHwAdd()" />
+                <button onclick="confirmSimHwAdd()" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-stone-950 text-xs font-black cursor-pointer">添加</button>
+              </div>
+            </div>
+
+            <!-- 晃動觸發主按鈕 -->
+            <button onclick="simHardwareShake()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-brick to-amber-600 hover:from-brick-dark hover:to-amber-500 active:scale-95 text-white font-black text-sm shadow-lg transition cursor-pointer flex items-center justify-center gap-2">
+              <span class="text-xl">📳</span>
+              <span>晃動 micro:bit（Shake 隨機抽籤！）</span>
+            </button>
+          </div>
+
+          <!-- Scratch 3.0 模擬舞台 -->
+          <div class="bg-cream text-stone-900 rounded-3xl p-4 border-4 border-amber-400 shadow-inner space-y-3">
+            <div class="flex items-center justify-between text-xs font-black border-b border-stone-200 pb-2">
+              <span class="text-stone-700">🐱 Scratch 3.0 舞台畫面</span>
+              <span id="sim-var-pill" class="px-2.5 py-0.5 rounded-full bg-scratch-var text-white">隨機美食編號：0</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
+              <!-- 左側清單監視器（盲抽模式時自動隱藏） -->
+              <div id="sim-list-monitor" class="sm:col-span-5 bg-white rounded-2xl p-2.5 border border-orange-300 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-black text-brick">臺南美食清單</span>
+                    <button onclick="syncSimListFromWorksheet()" class="text-[10px] font-bold text-circuit underline cursor-pointer" title="從學習單重新載入">重載詞庫</button>
+                  </div>
+                  <div id="sim-monitor-items" class="space-y-1 max-h-36 overflow-y-auto text-xs">
+                    <!-- JS 渲染清單項目 -->
+                  </div>
+                </div>
+                <div class="mt-2 pt-1 border-t border-stone-100 text-[10px] font-bold text-stone-500 text-right">
+                  長度：<span id="sim-monitor-len">5</span>
+                </div>
+              </div>
+
+              <!-- 右側角色造型與對話框 -->
+              <div id="sim-stage-main" class="sm:col-span-7 bg-white rounded-2xl p-3.5 border border-stone-200 flex flex-col items-center justify-center text-center space-y-2">
+                <!-- 對話氣泡 -->
+                <div id="sim-speech-bubble" class="bg-purple-100 text-purple-950 border border-purple-300 px-3 py-1.5 rounded-2xl text-xs font-black shadow-xs w-full">
+                  💬 按下綠旗或晃動 micro:bit 開始推薦！
+                </div>
+
+                <!-- 自訂 SVG 小吃造型展示框 -->
+                <div id="sim-food-svg-box" class="w-24 h-24 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center p-2">
+                  <!-- 預設 SVG 碗公圖示 -->
+                  <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <circle cx="50" cy="50" r="44" fill="#FEF3C7" />
+                    <path d="M20 52 Q50 85 80 52 Z" fill="#D9532F" />
+                    <ellipse cx="50" cy="52" rx="30" ry="8" fill="#FDE68A" />
+                    <path d="M35 38 Q38 28 35 20 M50 35 Q53 25 50 17 M65 38 Q68 28 65 20" stroke="#92400E" stroke-width="3" fill="none" stroke-linecap="round" />
+                  </svg>
+                </div>
+
+                <div>
+                  <div id="sim-stage-dish-zh" class="text-sm font-black text-stone-900">準備好推薦府城美食！</div>
+                  <div id="sim-stage-dish-tip" class="text-[11px] text-stone-500 mt-0.5">點擊「晃動 micro:bit」測試圖文同步</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 5: 自主檢核表與數位徽章 (Self-Checklist & Unlockable Badges)
+    ======================================================================== -->
+    <section id="section-tab5" class="tab-section hidden space-y-6">
+      <!-- 頂部進度總覽與結業證書按鈕 -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border-l-8 border-amber-500 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-black text-amber-700 uppercase tracking-wider">SELF-ASSESSMENT & UNLOCKABLE DIGITAL BADGES</span>
+          <h2 class="text-2xl font-black text-stone-900 mt-1">自主檢核表與數位榮譽徽章</h2>
+          <p class="text-sm text-stone-600 mt-1">
+            每完成一項課堂任務就打勾！集滿各節任務即可點亮專屬數位徽章，完成全部 11 項任務可解鎖「府城美食雙語小當家」結業證書！
+          </p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="bg-amber-50 px-5 py-3 rounded-2xl border border-amber-200 text-center">
+            <div class="text-xs font-bold text-amber-800">累計完成進度</div>
+            <div id="tab5-progress-text" class="text-2xl font-black text-brick">0% <span class="text-xs text-stone-500">(0/11)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 四大可解鎖數位徽章展示區 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Badge 1 -->
+        <div id="badge-card-1" class="rounded-3xl p-5 border-2 transition-all duration-300 bg-stone-100 border-stone-300 text-stone-500 flex flex-col items-center text-center">
+          <div id="badge-icon-1" class="w-16 h-16 rounded-2xl bg-stone-200 flex items-center justify-center text-3xl mb-3 shadow-inner">🗺️</div>
+          <span id="badge-tag-1" class="px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-600 text-[11px] font-black mb-1">未解鎖（需完成第 1 節）</span>
+          <h3 class="font-black text-base">藍圖規劃師</h3>
+          <p class="text-xs mt-1">完成雙語詞庫、s3m 藍圖與綠旗說明</p>
+        </div>
+
+        <!-- Badge 2 -->
+        <div id="badge-card-2" class="rounded-3xl p-5 border-2 transition-all duration-300 bg-stone-100 border-stone-300 text-stone-500 flex flex-col items-center text-center">
+          <div id="badge-icon-2" class="w-16 h-16 rounded-2xl bg-stone-200 flex items-center justify-center text-3xl mb-3 shadow-inner">🔌</div>
+          <span id="badge-tag-2" class="px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-600 text-[11px] font-black mb-1">未解鎖（需完成第 2 節）</span>
+          <h3 class="font-black text-base">硬體連線王</h3>
+          <p class="text-xs mt-1">完成藍牙配對、按鈕 A/B 與詞庫匯入</p>
+        </div>
+
+        <!-- Badge 3 -->
+        <div id="badge-card-3" class="rounded-3xl p-5 border-2 transition-all duration-300 bg-stone-100 border-stone-300 text-stone-500 flex flex-col items-center text-center">
+          <div id="badge-icon-3" class="w-16 h-16 rounded-2xl bg-stone-200 flex items-center justify-center text-3xl mb-3 shadow-inner">🎲</div>
+          <span id="badge-tag-3" class="px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-600 text-[11px] font-black mb-1">未解鎖（需完成第 3 節）</span>
+          <h3 class="font-black text-base">盲抽魔法師</h3>
+          <p class="text-xs mt-1">完成隨機抽籤、換圖連動與盲抽隱藏清單</p>
+        </div>
+
+        <!-- Badge 4 (Master) -->
+        <div id="badge-card-4" class="rounded-3xl p-5 border-2 transition-all duration-300 bg-stone-100 border-stone-300 text-stone-500 flex flex-col items-center text-center">
+          <div id="badge-icon-4" class="w-16 h-16 rounded-2xl bg-stone-200 flex items-center justify-center text-3xl mb-3 shadow-inner">🏆</div>
+          <span id="badge-tag-4" class="px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-600 text-[11px] font-black mb-1">未解鎖（需 100% 全過關）</span>
+          <h3 class="font-black text-base">府城美食雙語小當家</h3>
+          <p class="text-xs mt-1">集滿全部 11 項任務，解鎖專屬結業證書！</p>
+        </div>
+      </div>
+
+      <!-- 100% 解鎖結業證書卡片（達成 11/11 時自動展開） -->
+      <div id="certificate-panel" class="hidden rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-amber-100 via-orange-50 to-amber-100 border-4 border-amber-500 shadow-xl text-center space-y-3 animate-unlock">
+        <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-brick text-white text-xs font-black">
+          <span>🎉 恭喜全數通關！專屬榮譽證書已頒發</span>
+        </div>
+        <h3 class="text-2xl sm:text-3xl font-black text-stone-900">🏆 府城美食雙語小當家｜創客結業證書</h3>
+        <p class="text-base sm:text-lg font-bold text-stone-800">
+          茲證明 <span id="cert-student-info" class="px-3 py-0.5 rounded-lg bg-white border border-amber-400 text-brick font-black">五年級創客小當家</span>
+        </p>
+        <p class="text-sm text-stone-700 max-w-2xl mx-auto leading-relaxed">
+          已完成《府城美食雙語小當家：s3m 互動規劃》三節課全部 11 項核心任務，成功整合 micro:bit 硬體感測與 Scratch 3.0 清單資料庫，打造出能隨機盲抽並介紹臺南道地小吃的雙語互動推薦機！
+        </p>
+        <div class="pt-2 no-print">
+          <button onclick="window.print()" class="px-5 py-2.5 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-black shadow cursor-pointer">
+            🖨️ 列印保存我的結業證書
+          </button>
+        </div>
+      </div>
+
+      <!-- 三節課分區檢核表（3 + 4 + 4 = 11 項） -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- 第 1 節檢核（3 項） -->
+        <div class="bg-white rounded-3xl p-6 shadow-sm border-2 border-brick/30 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-brick-light text-brick text-xs font-black">第 1 節檢核（3 項）</span>
+              <span id="s1-sub-badge" class="text-xs font-black text-stone-400">0/3</span>
+            </div>
+            <h3 class="font-black text-lg text-stone-900">藍圖規劃與綠旗說明</h3>
+            <div id="chk-list-s1" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- 第 2 節檢核（4 項） -->
+        <div class="bg-white rounded-3xl p-6 shadow-sm border-2 border-circuit/30 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-circuit-light text-circuit text-xs font-black">第 2 節檢核（4 項）</span>
+              <span id="s2-sub-badge" class="text-xs font-black text-stone-400">0/4</span>
+            </div>
+            <h3 class="font-black text-lg text-stone-900">藍牙連線與按鈕 A/B 清單</h3>
+            <div id="chk-list-s2" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- 第 3 節檢核（4 項） -->
+        <div class="bg-white rounded-3xl p-6 shadow-sm border-2 border-purple-300 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-black">第 3 節檢核（4 項）</span>
+              <span id="s3-sub-badge" class="text-xs font-black text-stone-400">0/4</span>
+            </div>
+            <h3 class="font-black text-lg text-stone-900">隨機抽籤、換圖與盲抽完成</h3>
+            <div id="chk-list-s3" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bg-stone-900 text-stone-400 text-xs py-5 px-4 mt-10 border-t border-white/10">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p>五年級彈性學習｜溝通未來《府城美食雙語小當家：s3m 互動規劃（三節課完整教學平台）》</p>
+      <p>支援 localStorage 自動存檔・真實 UTF-8 詞庫檔匯出・Web Speech 語音模擬器・A4 列印排版</p>
+    </div>
+  </footer>
+
+  <script>
+    // ==================== 狀態管理與初始資料 ====================
+    const STORAGE_KEY = 'tainan_food_s3m_3sessions_v2';
+
+    const STANDARD_FIVE_DISHES = [
+      { id: 1, zh: '牛肉湯', en: 'beef soup', tip: '現切溫體牛肉沖入滾燙高湯，鮮甜軟嫩！', svgKey: 'beef' },
+      { id: 2, zh: '蝦捲', en: 'shrimp roll', tip: '外皮酥脆金黃，內餡飽滿鮮甜的火燒蝦！', svgKey: 'shrimp' },
+      { id: 3, zh: '棺材板', en: 'coffin bread', tip: '炸得酥香厚片吐司切開，填入濃郁海鮮玉米濃湯！', svgKey: 'coffin' },
+      { id: 4, zh: '小卷米粉', en: 'squid rice noodles', tip: 'Q 彈鮮甜小卷搭配吸滿鮮美湯頭的粗米粉！', svgKey: 'squid' },
+      { id: 5, zh: '芒果冰', en: 'mango shaved ice', tip: '滿滿香甜愛文芒果搭配煉乳剉冰，消暑第一名！', svgKey: 'mango' }
+    ];
+
+    // 自訂 SVG 美食插畫庫（無外部圖片依賴）
+    const FOOD_SVGS = {
+      beef: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="45" fill="#FEE2E2"/><path d="M18 54 Q50 88 82 54 Z" fill="#B91C1C"/><ellipse cx="50" cy="54" rx="32" ry="9" fill="#92400E"/><path d="M32 52 Q42 46 52 52 Q62 46 68 52" stroke="#FCA5A5" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="42" cy="50" r="3" fill="#16A34A"/><circle cx="58" cy="51" r="3" fill="#16A34A"/></svg>`,
+      shrimp: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="45" fill="#FEF3C7"/><rect x="24" y="42" width="52" height="16" rx="8" transform="rotate(-15 50 50)" fill="#EA580C"/><rect x="28" y="54" width="50" height="15" rx="7.5" transform="rotate(10 50 60)" fill="#F97316"/><path d="M74 36 L85 30 L82 42 Z" fill="#DC2626"/></svg>`,
+      coffin: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="45" fill="#FFEDD5"/><rect x="22" y="38" width="56" height="32" rx="6" fill="#D97706"/><rect x="28" y="43" width="44" height="18" rx="4" fill="#FEF08A"/><rect x="26" y="24" width="48" height="10" rx="4" transform="rotate(-8 50 29)" fill="#B45309"/><circle cx="40" cy="52" r="3" fill="#EA580C"/><circle cx="56" cy="52" r="3" fill="#16A34A"/></svg>`,
+      squid: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="45" fill="#E0F2FE"/><path d="M20 55 Q50 86 80 55 Z" fill="#0F766E"/><ellipse cx="50" cy="55" rx="30" ry="8" fill="#F8FAFC"/><path d="M34 48 C40 36, 60 36, 66 48" stroke="#F43F5E" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M30 56 Q50 62 70 56" stroke="#CBD5E1" stroke-width="3" fill="none"/></svg>`,
+      mango: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="45" fill="#FEF9C3"/><path d="M24 64 L76 64 L68 80 L32 80 Z" fill="#0284C7"/><path d="M26 64 Q50 22 74 64 Z" fill="#FACC15"/><circle cx="42" cy="52" r="7" fill="#F59E0B"/><circle cx="58" cy="50" r="7" fill="#F59E0B"/><circle cx="50" cy="38" r="7" fill="#EA580C"/></svg>`,
+      custom: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="45" fill="#EDE9FE"/><path d="M20 55 Q50 86 80 55 Z" fill="#7C3AED"/><ellipse cx="50" cy="55" rx="30" ry="8" fill="#DDD6FE"/><text x="50" y="45" text-anchor="middle" font-size="22" font-weight="bold" fill="#5B21B6">★</text></svg>`
+    };
+
+    // Tab 1 架構節點詳細說明
+    const ARCH_NODES = {
+      btnA: {
+        title: '🔘 micro:bit 按鈕 A（新增美食至清單）',
+        desc: '第 2 節實作重點：當按下實體按鈕 A，Scratch 舞台會跳出詢問框，讓使用者輸入新的臺南小吃英文（如 bubble tea），並自動「添加」到臺南美食清單的最下方。'
+      },
+      btnB: {
+        title: '🔘 micro:bit 按鈕 B（一鍵清空清單）',
+        desc: '第 2 節實作重點：當按下實體按鈕 B，程式會執行「刪除臺南美食清單的全部項目」，方便重新測試或重新匯入標準詞庫。'
+      },
+      shake: {
+        title: '📳 micro:bit 晃動感測（當移動事件）',
+        desc: '第 3 節實作重點：利用 micro:bit 內建的加速度感測器偵測晃動，觸發系統從「1 到 清單的長度」抽出一個隨機號碼牌。'
+      },
+      led: {
+        title: '💡 micro:bit 5×5 紅色 LED 矩陣',
+        desc: '硬體端即時文字跑馬燈：使用「顯示文字」積木將輸入的英文小吃單字捲動顯示在開發板正面（注意：5×5 LED 僅支援英文字母、數字與符號）。'
+      },
+      list: {
+        title: '📋 Scratch 3.0「臺南美食清單」（List Database）',
+        desc: '就像一本多頁點餐菜單本，依序存放第 1～5 項（或第 6 項私房菜）的英文單字，可透過滑鼠右鍵「匯入」01_臺南美食詞庫.txt 一秒載入。'
+      },
+      var: {
+        title: '🎟️ Scratch 3.0「隨機美食編號」（Variable）',
+        desc: '就像一張抽籤號碼牌，負責記住本次搖晃抽出的數字（例如 3），並同時指揮圖片造型與清單項目，確保不會發生圖文不符。'
+      },
+      costume: {
+        title: '🖼️ 角色造型切換（1–5 號小吃插畫）',
+        desc: '第 3 節視覺連動關鍵：透過「造型換成 (隨機美食編號)」，讓抽到幾號就同步切換成第幾張小吃圖片，視覺效果一目了然。'
+      },
+      speech: {
+        title: '💬 對話框 & Web Speech 英文語音播報',
+        desc: '舞台角色會用對話氣泡說出抽中的小吃英文（持續 2 秒），在本平台的模擬器中更結合瀏覽器 Web Speech API 真人發音朗讀！'
+      }
+    };
+
+    // Tab 2 三節課 40 分鐘細部時間規劃資料（零試玩冗時）
+    const SESSION_PLANS = {
+      1: {
+        badge: '第 1 節｜40 分鐘（藍圖規劃與綠旗說明）',
+        color: 'brick',
+        summary: '取消試玩環節，將全部時間投入雙語詞庫建立、s3m 互動藍圖設計，以及 18 分鐘充足的上機啟動範本與綠旗三行說明實作。',
+        blocks: [
+          {
+            time: '0–12 分鐘',
+            duration: '12 分鐘',
+            title: '任務一：建立 5 項府城美食雙語詞庫',
+            teacher: '引導學生認識「食材意譯」原則（如 beef soup、squid rice noodles），說明為何不用台語音譯。',
+            student: '在學習單填寫 1～5 號臺南小吃中文、英文單字與一句話推薦亮點，並核對造型順序。',
+            checkpoint: '5 項小吃英文拼字正確，且編號 1～5 與角色造型順序一致。'
+          },
+          {
+            time: '12–22 分鐘',
+            duration: '10 分鐘',
+            title: '任務二：規劃 s3m 軟硬體互動藍圖',
+            teacher: '講解 micro:bit（輸入觸發）與 Scratch 3.0（清單與畫面輸出）的對應關係。',
+            student: '完成學習單任務二配對，確認按鈕 A、按鈕 B 與晃動各自觸發的軟體動作。',
+            checkpoint: '能清楚說出按下 A、B 與晃動開發板時電腦端應該執行的動作。'
+          },
+          {
+            time: '22–40 分鐘',
+            duration: '18 分鐘',
+            title: '上機實作：啟動範本與綠旗三行操作說明',
+            teacher: '協助開啟「臺南美食半成品.sb3」，巡視學生檢查「造型」分頁 1～5 號圖片與綠旗積木。',
+            student: '在 Scratch 拼組「當綠旗被點擊」接三行「說出...持續 1.5 秒」操作提示，測試並存檔。',
+            checkpoint: '點擊綠旗後舞台角色依序說出 3 句操作說明，且檔案已儲存。'
+          }
+        ]
+      },
+      2: {
+        badge: '第 2 節｜40 分鐘（藍牙連線與按鈕 A/B 清單）',
+        color: 'circuit',
+        summary: '完成 micro:bit 藍牙連線，建立「臺南美食清單」資料庫，實現實體按鈕 A 新增與按鈕 B 清空，並運用右鍵一秒匯入完整詞庫。',
+        blocks: [
+          {
+            time: '0–10 分鐘',
+            duration: '10 分鐘',
+            title: '步驟一：micro:bit 藍牙連線與五碼代號核對',
+            teacher: '示範開啟 Scratch Link 與添加 micro:bit 擴充功能，協助排除藍牙配對異常。',
+            student: '核對開發板 LED 顯示的五碼英文代號，完成連線並確認右上角出現綠色勾勾。',
+            checkpoint: 'Scratch 積木區左側 micro:bit 圖示顯示綠色勾勾連線成功。'
+          },
+          {
+            time: '10–25 分鐘',
+            duration: '15 分鐘',
+            title: '步驟二：拼組按鈕 A 新增與按鈕 B 清空清單積木',
+            teacher: '講解「清單（多頁菜單本）」積木位於橘色變數區最下方，示範「詢問的答案」嵌套放法。',
+            student: '建立「臺南美食清單」，分別拼組「當 A 按鈕被按下」新增流程與「當 B 按鈕被按下」刪除全部項目。',
+            checkpoint: '兩組獨立腳本積木顏色與嵌套位置皆正確無誤。'
+          },
+          {
+            time: '25–35 分鐘',
+            duration: '10 分鐘',
+            title: '步驟三：手動測試 A/B 並右鍵一秒匯入 .txt 詞庫',
+            teacher: '示範課本 p.48 技巧：在舞台清單框內按滑鼠右鍵 $\rightarrow$「匯入」載入詞庫檔。',
+            student: '先按實體按鈕 A 新增 2 項、按 B 清空測試；測試通過後右鍵一秒匯入完整 5 項詞庫。',
+            checkpoint: '清單底部顯示「長度：5」，且第 1～5 項為標準府城小吃英文。'
+          },
+          {
+            time: '35–40 分鐘',
+            duration: '5 分鐘',
+            title: '下課前順序核對與專案存檔',
+            teacher: '提醒學生比對清單 1～5 項與角色造型 1～5 號是否一對一對齊。',
+            student: '確認圖文順序吻合後儲存 Scratch 專案檔（.sb3）。',
+            checkpoint: '完成存檔，為第 3 節隨機抽籤做好準備。'
+          }
+        ]
+      },
+      3: {
+        badge: '第 3 節｜40 分鐘（隨機抽籤、換圖與盲抽完成）',
+        color: 'purple',
+        summary: '建立「隨機美食編號」變數完成動態隨機抽籤與圖片造型同步，最後 5 分鐘直接切換「盲抽模式」並完成最終存檔。',
+        blocks: [
+          {
+            time: '0–10 分鐘',
+            duration: '10 分鐘',
+            title: '步驟一：號碼牌（變數）與菜單本（清單）原理圖解',
+            teacher: '用「手搖飲號碼牌」比喻變數，強調為何要用「清單的長度」而非寫死數字 5。',
+            student: '在橘色變數區建立「隨機美食編號」，並區分「清單的長度」與「清單的第 ( ) 項」。',
+            checkpoint: '變數區已出現「隨機美食編號」，且能說出「的長度」回傳數字。'
+          },
+          {
+            time: '10–25 分鐘',
+            duration: '15 分鐘',
+            title: '步驟二：拼組「當移動」與「隨機取數 1 到 清單的長度」',
+            teacher: '巡視提醒兩大易錯點：①下拉選單要改選「隨機美食編號」、②綠色取數右側放「清單的長度」。',
+            student: '拼組 micro:bit「當移動」積木，完成動態隨機取數設定。',
+            checkpoint: '晃動開發板時，舞台左上角的「隨機美食編號」變數會跳出 1～5 的隨機數字。'
+          },
+          {
+            time: '25–35 分鐘',
+            duration: '10 分鐘',
+            title: '步驟三：加入「造型換成」與「說出」圖文同步連動',
+            teacher: '示範將「隨機美食編號」同時放進紫色「造型換成」與深橘紅色「清單的第 ( ) 項」中。',
+            student: '完成造型切換與對話框說出菜名（持續 2 秒）的積木串接。',
+            checkpoint: '抽到幾號就同步切換第幾張小吃照片，並說出對應英文名稱。'
+          },
+          {
+            time: '35–40 分鐘',
+            duration: '5 分鐘',
+            title: '連續晃動 5 次實測、切換「盲抽模式」並最終存檔',
+            teacher: '指導學生到變數區取消勾選「臺南美食清單」與「隨機美食編號」，隱藏題庫進入盲抽模式。',
+            student: '連續晃動 5 次確認圖文 100% 同步 $\rightarrow$ 隱藏清單切換盲抽模式 $\rightarrow$ 完成最終專案存檔！',
+            checkpoint: '舞台只保留導覽員與小吃大圖，搖一搖即盲抽推薦，完成最終存檔。'
+          }
+        ]
+      }
+    };
+
+    // Tab 3 任務二：s3m 互動藍圖填空題
+    const BLUEPRINT_MATCH_ROWS = [
+      {
+        id: 'bp1',
+        hw: '1. 按下 micro:bit 按鈕【 A 】',
+        options: ['詢問美食英文並「添加」到臺南美食清單，LED 同步顯示單字', '刪除臺南美食清單的全部項目', '從 1 到清單的長度隨機取數並切換造型'],
+        answer: '詢問美食英文並「添加」到臺南美食清單，LED 同步顯示單字'
+      },
+      {
+        id: 'bp2',
+        hw: '2. 按下 micro:bit 按鈕【 B 】',
+        options: ['刪除臺南美食清單的全部項目，並說出「清單已清空！」', '詢問美食英文並「添加」到臺南美食清單，LED 同步顯示單字', '切換成盲抽模式並隱藏變數'],
+        answer: '刪除臺南美食清單的全部項目，並說出「清單已清空！」'
+      },
+      {
+        id: 'bp3',
+        hw: '3. 【 晃動 】micro:bit 開發板（當移動）',
+        options: ['抽出隨機美食編號 → 造型換成對應圖片 → 說出該項美食英文', '刪除臺南美食清單的全部項目', '說明按鈕 A 與按鈕 B 的操作教學'],
+        answer: '抽出隨機美食編號 → 造型換成對應圖片 → 說出該項美食英文'
+      }
+    ];
+
+    // Tab 5 三節課自我檢核項目（3 + 4 + 4 = 11 項）
+    const CHECKLISTS = {
+      s1: [
+        '已完成學習單「任務一」5 項府城小吃中英文與推薦亮點規劃',
+        '已完成學習單「任務二」s3m 軟硬體互動藍圖配對（全部答對）',
+        '已開啟範本核對造型 1～5 順序，拼組綠旗三行說明積木並存檔'
+      ],
+      s2: [
+        'micro:bit 藍牙連線成功（核對五碼代號且右上角亮起綠色勾勾）',
+        '按下實體按鈕 A 能跳出詢問框並將英文單字添加到清單最下方',
+        '按下實體按鈕 B 能一鍵刪除「臺南美食清單」的全部項目',
+        '已按 A/B 實測並用右鍵一秒匯入 01_臺南美食詞庫.txt（長度為 5）且存檔'
+      ],
+      s3: [
+        '已建立「隨機美食編號」變數，並正確將「清單的長度」放入隨機取數',
+        '晃動 micro:bit 時，「造型換成」與「說出清單第...項」能同步運作',
+        '已連續晃動 5 次實測，確認切換的小吃圖片與菜名每次都完全吻合',
+        '已在變數區取消勾選清單與變數切換「盲抽模式」，並完成最終 .sb3 存檔'
+      ]
+    };
+
+    let state = {
+      activeTab: 'tab1',
+      planView: 1,
+      stuClass: '',
+      stuSeat: '',
+      stuName: '',
+      stuGroup: '',
+      dishes: JSON.parse(JSON.stringify(STANDARD_FIVE_DISHES)),
+      blueprintAnswers: {},
+      simMode: 'test',
+      voiceEnabled: true,
+      simList: STANDARD_FIVE_DISHES.map(d => d.en),
+      lastSpokenWord: 'beef soup',
+      checks: {
+        s1: [false, false, false],
+        s2: [false, false, false, false],
+        s3: [false, false, false, false]
+      }
+    };
+
+    // 載入 localStorage
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            checks: {
+              s1: parsed.checks?.s1 || [false, false, false],
+              s2: parsed.checks?.s2 || [false, false, false, false],
+              s3: parsed.checks?.s3 || [false, false, false, false]
+            }
+          };
+        }
+      } catch (e) {
+        console.warn('無法讀取 localStorage，使用預設狀態', e);
+      }
+    }
+
+    function saveState(notify = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateAllProgressIndicators();
+        if (notify) {
+          showToast('已自動儲存學習紀錄！', '💾');
+        }
+      } catch (e) {
+        console.warn('儲存失敗', e);
+      }
+    }
+
+    // Toast 通知
+    let toastTimer = null;
+    function showToast(msg, icon = '✅') {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      box.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-3');
+      }, 2400);
+    }
+
+    // 五大分頁切換
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState(false);
+
+      document.querySelectorAll('.tab-section').forEach(sec => {
+        sec.classList.add('hidden');
+        sec.classList.remove('print-active');
+      });
+      const targetSec = document.getElementById(`section-${tabId}`);
+      if (targetSec) {
+        targetSec.classList.remove('hidden');
+        targetSec.classList.add('print-active');
+      }
+
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        btn.classList.remove('bg-brick', 'text-white', 'shadow');
+        btn.classList.add('bg-white/10', 'text-white');
+      });
+      const activeBtn = document.getElementById(`btn-${tabId}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-white/10');
+        activeBtn.classList.add('bg-brick', 'text-white', 'shadow');
+      }
+
+      if (tabId === 'tab4') {
+        syncSimListFromWorksheet(false);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== TAB 1 功能 ====================
+    function inspectArchNode(key) {
+      const info = ARCH_NODES[key];
+      if (!info) return;
+      document.getElementById('arch-detail-title').textContent = info.title;
+      document.getElementById('arch-detail-desc').textContent = info.desc;
+    }
+
+    function jumpToSessionPlan(sessionNum) {
+      switchTab('tab2');
+      selectPlanView(sessionNum);
+    }
+
+    // ==================== TAB 2 時間規劃與課堂倒數計時器 ====================
+    function selectPlanView(view) {
+      state.planView = view;
+      saveState(false);
+
+      document.querySelectorAll('.plan-view-btn').forEach(btn => {
+        btn.classList.remove('bg-stone-900', 'text-white', 'shadow');
+        btn.classList.add('bg-stone-100', 'text-stone-700');
+      });
+      const activeBtn = document.getElementById(`plan-btn-${view}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-stone-100', 'text-stone-700');
+        activeBtn.classList.add('bg-stone-900', 'text-white', 'shadow');
+      }
+
+      const container = document.getElementById('plan-content-container');
+      if (view === 'all') {
+        container.innerHTML = renderAllSessionsComparisonTable();
+      } else {
+        container.innerHTML = renderSingleSessionPlan(SESSION_PLANS[view]);
+      }
+    }
+
+    function renderSingleSessionPlan(plan) {
+      const colorMap = {
+        brick: 'bg-brick text-white',
+        circuit: 'bg-circuit text-white',
+        purple: 'bg-purple-700 text-white'
+      };
+      const badgeCls = colorMap[plan.color] || 'bg-stone-900 text-white';
+
+      const cardsHtml = plan.blocks.map((b, idx) => `
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-stone-200 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-3 flex lg:flex-col items-center lg:items-start justify-between gap-2 border-b lg:border-b-0 lg:border-r border-stone-100 pb-3 lg:pb-0 lg:pr-4">
+            <span class="px-3 py-1 rounded-xl ${badgeCls} text-xs sm:text-sm font-black">${b.time}</span>
+            <span class="text-xs font-bold text-stone-400">時長：${b.duration}</span>
+            <h4 class="text-base font-black text-stone-900 w-full">${b.title}</h4>
+          </div>
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="p-3.5 rounded-2xl bg-cream border border-stone-200">
+              <span class="font-black text-brick block mb-1">👩‍🏫 教師引導重點</span>
+              <p class="text-stone-700 leading-relaxed">${b.teacher}</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-circuit-light/60 border border-circuit/20">
+              <span class="font-black text-circuit block mb-1">🧑‍💻 學生實作行動</span>
+              <p class="text-stone-700 leading-relaxed">${b.student}</p>
+            </div>
+          </div>
+          <div class="lg:col-span-3 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs">
+            <span class="font-black text-amber-800 block mb-1">🚩 階段檢核點</span>
+            <p class="text-stone-800 font-bold leading-relaxed">${b.checkpoint}</p>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="bg-stone-900 text-white rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-3 py-1 rounded-full ${badgeCls} text-xs font-black">${plan.badge}</span>
+            <p class="text-xs sm:text-sm text-stone-300 mt-2">${plan.summary}</p>
+          </div>
+        </div>
+        <div class="space-y-4">${cardsHtml}</div>
+      `;
+    }
+
+    function renderAllSessionsComparisonTable() {
+      return `
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-stone-200 overflow-x-auto">
+          <h3 class="text-lg font-black text-stone-900 mb-4">📊 全三節課 40 分鐘時間分配對照總表（總計 120 分鐘全實作）</h3>
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-stone-900 text-white">
+                <th class="p-3.5 rounded-tl-xl w-24">節次</th>
+                <th class="p-3.5 w-44">單元核心主題</th>
+                <th class="p-3.5">40 分鐘時間配比（零試玩冗時）</th>
+                <th class="p-3.5 rounded-tr-xl w-52">下課前過關產出</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-200">
+              <tr class="hover:bg-orange-50/40">
+                <td class="p-3.5 font-black text-brick">第 1 節</td>
+                <td class="p-3.5 font-bold">藍圖規劃與綠旗說明</td>
+                <td class="p-3.5 text-stone-700 leading-relaxed">
+                  <strong>0–12m</strong> 建立 5 項雙語詞庫 $\rightarrow$ <strong>12–22m</strong> 規劃 s3m 互動藍圖 $\rightarrow$ <strong>22–40m (18m)</strong> 上機啟動範本與綠旗三行說明積木
+                </td>
+                <td class="p-3.5 font-bold text-stone-800">完成學習單與綠旗 3 句說明並存檔</td>
+              </tr>
+              <tr class="hover:bg-teal-50/40">
+                <td class="p-3.5 font-black text-circuit">第 2 節</td>
+                <td class="p-3.5 font-bold">藍牙連線與按鈕 A/B 清單</td>
+                <td class="p-3.5 text-stone-700 leading-relaxed">
+                  <strong>0–10m</strong> 藍牙連線核對五碼代號 $\rightarrow$ <strong>10–25m (15m)</strong> 按鈕 A 新增/B 清空積木 $\rightarrow$ <strong>25–35m</strong> 手動測試並一秒匯入 <code>.txt</code> $\rightarrow$ <strong>35–40m</strong> 核對存檔
+                </td>
+                <td class="p-3.5 font-bold text-stone-800">A/B 按鈕測試通過且清單長度為 5</td>
+              </tr>
+              <tr class="hover:bg-purple-50/40">
+                <td class="p-3.5 font-black text-purple-700">第 3 節</td>
+                <td class="p-3.5 font-bold">隨機抽籤、換圖與盲抽完成</td>
+                <td class="p-3.5 text-stone-700 leading-relaxed">
+                  <strong>0–10m</strong> 號碼牌與菜單本原理 $\rightarrow$ <strong>10–25m (15m)</strong> 拼組 <code>當移動</code> 與 <code>隨機取數 1 到 清單的長度</code> $\rightarrow$ <strong>25–35m</strong> 造型換圖與說出連動 $\rightarrow$ <strong>35–40m</strong> 晃動 5 次實測、切換盲抽並最終存檔
+                </td>
+                <td class="p-3.5 font-bold text-stone-800">圖文同步且隱藏清單切換盲抽模式</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // 課堂倒數計時器邏輯（Web Audio API 溫和提示音）
+    let timerSeconds = 40 * 60;
+    let timerDefaultSeconds = 40 * 60;
+    let timerInterval = null;
+
+    function updateTimerUI() {
+      const mins = Math.floor(timerSeconds / 60);
+      const secs = timerSeconds % 60;
+      document.getElementById('timer-display').textContent =
+        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function setTimerPreset(minutes) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = minutes * 60;
+      timerDefaultSeconds = minutes * 60;
+      updateTimerUI();
+      document.getElementById('timer-start-btn').textContent = '▶ 開始計時';
+      document.getElementById('timer-status-tag').textContent = '已設定';
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timer-start-btn');
+      const tag = document.getElementById('timer-status-tag');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = '▶ 繼續計時';
+        tag.textContent = '已暫停';
+      } else {
+        if (timerSeconds <= 0) timerSeconds = timerDefaultSeconds;
+        btn.textContent = '⏸ 暫停計時';
+        tag.textContent = '計時進行中';
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = '▶ 重新開始';
+            tag.textContent = '⏰ 時間到！';
+            playGentleChime();
+            showToast('課堂任務時間到囉！', '🔔');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = timerDefaultSeconds;
+      updateTimerUI();
+      document.getElementById('timer-start-btn').textContent = '▶ 開始計時';
+      document.getElementById('timer-status-tag').textContent = '待機中';
+    }
+
+    function playGentleChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.18);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.18 + 0.6);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.18);
+          osc.stop(ctx.currentTime + i * 0.18 + 0.65);
+        });
+      } catch (e) {
+        console.warn('音訊播放受限', e);
+      }
+    }
+
+    // ==================== TAB 3 互動學習單與真實 .txt 匯出 ====================
+    function renderWorksheetDishes() {
+      const tbody = document.getElementById('worksheet-dish-tbody');
+      tbody.innerHTML = state.dishes.map((dish, idx) => {
+        const isSixth = idx === 5;
+        return `
+          <tr class="${isSixth ? 'bg-purple-50/40' : 'hover:bg-orange-50/30'} transition">
+            <td class="p-2.5 text-center font-black">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-full ${isSixth ? 'bg-purple-600 text-white' : 'bg-brick text-white'} text-xs">
+                ${idx + 1}
+              </span>
+              <div class="text-[10px] text-stone-400 mt-0.5">${isSixth ? '加值造型' : `造型 ${idx + 1}`}</div>
+            </td>
+            <td class="p-2.5">
+              <input type="text" value="${escapeHtml(dish.zh)}" oninput="updateDishField(${idx}, 'zh', this.value)"
+                placeholder="中文小吃名" class="w-full px-3 py-1.5 rounded-xl border border-stone-300 font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-brick" />
+            </td>
+            <td class="p-2.5">
+              <input type="text" value="${escapeHtml(dish.en)}" oninput="updateDishField(${idx}, 'en', this.value)"
+                placeholder="英文食材意譯" class="w-full px-3 py-1.5 rounded-xl border border-stone-300 font-mono font-bold text-circuit focus:outline-none focus:ring-2 focus:ring-circuit" />
+            </td>
+            <td class="p-2.5">
+              <div class="flex items-center gap-2">
+                <input type="text" value="${escapeHtml(dish.tip)}" oninput="updateDishField(${idx}, 'tip', this.value)"
+                  placeholder="寫下一句話介紹美味亮點..." class="flex-1 px-3 py-1.5 rounded-xl border border-stone-300 text-stone-700 focus:outline-none focus:ring-2 focus:ring-brick" />
+                ${isSixth ? `<button onclick="removeSixthDish()" class="no-print px-2 py-1 rounded-lg bg-red-100 text-red-700 text-xs font-bold cursor-pointer" title="移除第 6 道">✕</button>` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const add6thBtn = document.getElementById('add-6th-btn');
+      if (add6thBtn) {
+        add6thBtn.disabled = state.dishes.length >= 6;
+        add6thBtn.classList.toggle('opacity-50', state.dishes.length >= 6);
+      }
+
+      updateTxtLivePreview();
+    }
+
+    function updateDishField(idx, field, val) {
+      state.dishes[idx][field] = val;
+      updateTxtLivePreview();
+      syncSimListFromWorksheet(false);
+      saveState(false);
+    }
+
+    function fillStandardFiveDishes() {
+      state.dishes = JSON.parse(JSON.stringify(STANDARD_FIVE_DISHES));
+      renderWorksheetDishes();
+      syncSimListFromWorksheet(false);
+      saveState(true);
+      showToast('已填入標準 5 道府城美食詞庫！', '✨');
+    }
+
+    function addSixthDish() {
+      if (state.dishes.length >= 6) return;
+      state.dishes.push({
+        id: 6,
+        zh: '碗粿',
+        en: 'savory rice pudding',
+        tip: '在來米漿蒸出 Q 彈口感，淋上台南甜甜醬油膏超對味！',
+        svgKey: 'custom'
+      });
+      renderWorksheetDishes();
+      syncSimListFromWorksheet(false);
+      saveState(true);
+      showToast('已新增第 6 道私房菜（進階挑戰）！', '🌟');
+    }
+
+    function removeSixthDish() {
+      if (state.dishes.length > 5) {
+        state.dishes.pop();
+        renderWorksheetDishes();
+        syncSimListFromWorksheet(false);
+        saveState(true);
+      }
+    }
+
+    function clearDishRows() {
+      state.dishes = state.dishes.slice(0, 5).map((d, i) => ({
+        id: i + 1,
+        zh: '',
+        en: '',
+        tip: '',
+        svgKey: d.svgKey
+      }));
+      renderWorksheetDishes();
+      saveState(true);
+      showToast('已清空詞庫欄位，請重新填寫', '🧹');
+    }
+
+    function getCleanTxtContent() {
+      return state.dishes
+        .map(d => (d.en || '').trim())
+        .filter(line => line.length > 0)
+        .join('\n');
+    }
+
+    function updateTxtLivePreview() {
+      const content = getCleanTxtContent();
+      const lines = content ? content.split('\n') : [];
+      document.getElementById('txt-live-preview').textContent = content || '（尚未輸入英文單字）';
+      document.getElementById('txt-line-count').textContent = `${lines.length} 行`;
+    }
+
+    // 匯出真實 UTF-8 純文字檔案 01_臺南美食詞庫.txt
+    function exportRealTxtFile() {
+      const content = getCleanTxtContent();
+      if (!content) {
+        showToast('請先填寫至少一項英文小吃名稱再匯出喔！', '⚠️');
+        return;
+      }
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '01_臺南美食詞庫.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已下載 01_臺南美食詞庫.txt（UTF-8 純文字格式）！', '📥');
+    }
+
+    // 任務二：s3m 互動規劃藍圖配對表
+    function renderBlueprintMatchTable() {
+      const tbody = document.getElementById('blueprint-match-tbody');
+      tbody.innerHTML = BLUEPRINT_MATCH_ROWS.map(row => {
+        const chosen = state.blueprintAnswers[row.id] || '';
+        const isCorrect = chosen === row.answer;
+        let statusHtml = `<span class="text-xs text-stone-400 font-bold">尚未選擇</span>`;
+        if (chosen) {
+          statusHtml = isCorrect
+            ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">✔ 正確</span>`
+            : `<span class="px-2.5 py-1 rounded-full bg-red-100 text-red-700 text-xs font-black">✘ 再想想</span>`;
+        }
+
+        const optsHtml = row.options.map(opt =>
+          `<option value="${escapeHtml(opt)}" ${chosen === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`
+        ).join('');
+
+        return `
+          <tr class="hover:bg-teal-50/30">
+            <td class="p-3 font-black text-stone-900">${row.hw}</td>
+            <td class="p-3">
+              <select onchange="selectBlueprintAnswer('${row.id}', this.value)" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-300 text-xs sm:text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-circuit">
+                <option value="">-- 請選擇對應的 Scratch 軟體反應 --</option>
+                ${optsHtml}
+              </select>
+            </td>
+            <td class="p-3 text-center">${statusHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function selectBlueprintAnswer(id, val) {
+      state.blueprintAnswers[id] = val;
+      renderBlueprintMatchTable();
+      saveState(false);
+    }
+
+    // ==================== TAB 4: s3m 語音與盲抽模擬器 ====================
+    function initLedMatrix() {
+      const grid = document.getElementById('led-matrix-grid');
+      if (!grid) return;
+      let dots = '';
+      for (let i = 0; i < 25; i++) {
+        dots += `<div class="led-dot" id="led-dot-${i}"></div>`;
+      }
+      grid.innerHTML = dots;
+      lightLedPattern('smile');
+    }
+
+    function lightLedPattern(type) {
+      const patterns = {
+        smile: [6, 8, 15, 19, 21, 22, 23],
+        heart: [1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 22],
+        dice: [0, 4, 6, 8, 12, 16, 18, 20, 24],
+        clear: []
+      };
+      const activeIndices = patterns[type] || [];
+      for (let i = 0; i < 25; i++) {
+        const dot = document.getElementById(`led-dot-${i}`);
+        if (dot) {
+          dot.classList.toggle('on', activeIndices.includes(i));
+        }
+      }
+    }
+
+    function setSimMode(mode) {
+      state.simMode = mode;
+      saveState(false);
+
+      const testBtn = document.getElementById('sim-mode-test');
+      const blindBtn = document.getElementById('sim-mode-blind');
+      const listMonitor = document.getElementById('sim-list-monitor');
+      const stageMain = document.getElementById('sim-stage-main');
+      const varPill = document.getElementById('sim-var-pill');
+
+      if (mode === 'blind') {
+        blindBtn.classList.add('bg-purple-600', 'text-white', 'shadow');
+        blindBtn.classList.remove('text-stone-300');
+        testBtn.classList.remove('bg-circuit', 'text-white', 'shadow');
+        testBtn.classList.add('text-stone-300');
+
+        listMonitor.classList.add('hidden');
+        varPill.classList.add('hidden');
+        stageMain.classList.remove('sm:col-span-7');
+        stageMain.classList.add('sm:col-span-12');
+      } else {
+        testBtn.classList.add('bg-circuit', 'text-white', 'shadow');
+        testBtn.classList.remove('text-stone-300');
+        blindBtn.classList.remove('bg-purple-600', 'text-white', 'shadow');
+        blindBtn.classList.add('text-stone-300');
+
+        listMonitor.classList.remove('hidden');
+        varPill.classList.remove('hidden');
+        stageMain.classList.remove('sm:col-span-12');
+        stageMain.classList.add('sm:col-span-7');
+      }
+    }
+
+    function syncSimListFromWorksheet(notify = true) {
+      const validDishes = state.dishes.filter(d => (d.en || '').trim().length > 0);
+      state.simList = validDishes.length > 0
+        ? validDishes.map(d => d.en.trim())
+        : STANDARD_FIVE_DISHES.map(d => d.en);
+      renderSimMonitorList();
+      if (notify) showToast('已從學習單同步最新美食詞庫！', '🔄');
+    }
+
+    function renderSimMonitorList() {
+      const box = document.getElementById('sim-monitor-items');
+      const lenEl = document.getElementById('sim-monitor-len');
+      if (!box || !lenEl) return;
+
+      lenEl.textContent = state.simList.length;
+      if (state.simList.length === 0) {
+        box.innerHTML = `<div class="text-center text-stone-400 py-6 text-[11px]">（清單已清空）</div>`;
+        return;
+      }
+
+      box.innerHTML = state.simList.map((item, idx) => `
+        <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-orange-50 border border-orange-200">
+          <span class="w-4 h-4 rounded bg-brick text-white text-[10px] font-black flex items-center justify-center shrink-0">${idx + 1}</span>
+          <span class="font-mono font-bold text-stone-800 truncate">${escapeHtml(item)}</span>
+        </div>
+      `).join('');
+    }
+
+    function simHardwareBtnA() {
+      const panel = document.getElementById('sim-hw-ask-panel');
+      const input = document.getElementById('sim-hw-input');
+      panel.classList.remove('hidden');
+      input.value = '';
+      input.focus();
+      document.getElementById('sim-speech-bubble').textContent = '💬 請在上方輸入新的臺南美食英文！';
+    }
+
+    function confirmSimHwAdd() {
+      const input = document.getElementById('sim-hw-input');
+      const val = input.value.trim();
+      if (!val) {
+        showToast('請先輸入英文美食名稱喔！', '⚠️');
+        return;
+      }
+      state.simList.push(val);
+      document.getElementById('sim-hw-ask-panel').classList.add('hidden');
+      document.getElementById('sim-led-marquee').textContent = val.toUpperCase();
+      lightLedPattern('heart');
+      document.getElementById('sim-speech-bubble').textContent = `💬 ${val}`;
+      renderSimMonitorList();
+      speakEnglishText(val);
+      saveState(false);
+    }
+
+    function simHardwareBtnB() {
+      state.simList = [];
+      document.getElementById('sim-hw-ask-panel').classList.add('hidden');
+      document.getElementById('sim-led-marquee').textContent = 'CLEARED';
+      lightLedPattern('clear');
+      document.getElementById('sim-var-pill').textContent = '隨機美食編號：0';
+      document.getElementById('sim-speech-bubble').textContent = '💬 清單已清空！';
+      renderSimMonitorList();
+      saveState(false);
+    }
+
+    function simHardwareShake() {
+      const hwCard = document.getElementById('microbit-hw-card');
+      hwCard.classList.remove('animate-shake-hw');
+      void hwCard.offsetWidth;
+      hwCard.classList.add('animate-shake-hw');
+
+      if (state.simList.length === 0) {
+        document.getElementById('sim-speech-bubble').textContent = '⚠️ 清單目前是空的，請先按 A 新增或點「重載詞庫」！';
+        showToast('清單是空的，無法抽籤喔！', '⚠️');
+        return;
+      }
+
+      // 隨機取數 1 到 清單的長度
+      const randIndex = Math.floor(Math.random() * state.simList.length);
+      const drawNumber = randIndex + 1;
+      const drawnEn = state.simList[randIndex];
+      state.lastSpokenWord = drawnEn;
+
+      // 對應學習單上的中文與推薦亮點
+      const matchedDish = state.dishes[randIndex] || {
+        zh: `自訂美食 #${drawNumber}`,
+        tip: '由按鈕 A 新增的府城私房好味道！',
+        svgKey: 'custom'
+      };
+
+      // 更新硬體 LED 與舞台變數、造型、對話框
+      lightLedPattern('dice');
+      document.getElementById('sim-led-marquee').textContent = drawnEn.toUpperCase();
+      document.getElementById('sim-var-pill').textContent = `隨機美食編號：${drawNumber}`;
+      document.getElementById('sim-speech-bubble').textContent = `💬 ${drawnEn}`;
+      document.getElementById('sim-food-svg-box').innerHTML = FOOD_SVGS[matchedDish.svgKey] || FOOD_SVGS.custom;
+      document.getElementById('sim-stage-dish-zh').textContent = `第 ${drawNumber} 號餐：${matchedDish.zh || drawnEn}`;
+      document.getElementById('sim-stage-dish-tip').textContent = `✨ ${matchedDish.tip || '府城道地小吃推薦！'}`;
+
+      speakEnglishText(drawnEn);
+    }
+
+    function toggleVoiceMute() {
+      state.voiceEnabled = !state.voiceEnabled;
+      const btn = document.getElementById('voice-toggle-btn');
+      btn.textContent = state.voiceEnabled ? '🔊 語音播報：開啟' : '🔇 語音播報：靜音';
+      saveState(false);
+    }
+
+    function speakCurrentSimulatorWord() {
+      if (state.lastSpokenWord) {
+        speakEnglishText(state.lastSpokenWord, true);
+      }
+    }
+
+    function speakEnglishText(text, force = false) {
+      if (!state.voiceEnabled && !force) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'en-US';
+          utter.rate = 0.92;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {
+        console.warn('Web Speech API 語音播報不可用', e);
+      }
+    }
+
+    // ==================== TAB 5: 自主檢核表與可解鎖數位徽章 ====================
+    function renderChecklistsAndBadges() {
+      ['s1', 's2', 's3'].forEach(key => {
+        const container = document.getElementById(`chk-list-${key}`);
+        const items = CHECKLISTS[key];
+        container.innerHTML = items.map((label, idx) => {
+          const checked = state.checks[key][idx];
+          return `
+            <label class="flex items-start gap-3 p-3 rounded-2xl border-2 transition cursor-pointer ${checked ? 'bg-emerald-50/50 border-circuit' : 'bg-cream/60 border-stone-200 hover:border-stone-300'}">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleChecklistItem('${key}', ${idx}, this.checked)"
+                class="mt-0.5 w-5 h-5 rounded accent-circuit cursor-pointer shrink-0" />
+              <span class="text-xs sm:text-sm font-bold leading-snug ${checked ? 'line-through text-stone-400' : 'text-stone-800'}">${label}</span>
+            </label>
+          `;
+        }).join('');
+      });
+
+      updateAllProgressIndicators();
+    }
+
+    function toggleChecklistItem(sessionKey, idx, isChecked) {
+      state.checks[sessionKey][idx] = isChecked;
+      renderChecklistsAndBadges();
+      saveState(true);
+    }
+
+    function updateAllProgressIndicators() {
+      const c1 = state.checks.s1.filter(Boolean).length;
+      const c2 = state.checks.s2.filter(Boolean).length;
+      const c3 = state.checks.s3.filter(Boolean).length;
+      const totalDone = c1 + c2 + c3;
+      const totalItems = 11;
+      const pct = Math.round((totalDone / totalItems) * 100);
+
+      // 更新頂部導覽進度徽章
+      document.getElementById('header-progress-bar').style.width = `${pct}%`;
+      document.getElementById('header-progress-badge').textContent = `${pct}% (${totalDone}/${totalItems})`;
+
+      // 更新 Tab 1 卡片計數
+      document.getElementById('ov-s1-count').textContent = `${c1}/3 完成`;
+      document.getElementById('ov-s2-count').textContent = `${c2}/4 完成`;
+      document.getElementById('ov-s3-count').textContent = `${c3}/4 完成`;
+
+      // 更新 Tab 5 分區計數與總進度
+      document.getElementById('s1-sub-badge').textContent = `${c1}/3`;
+      document.getElementById('s2-sub-badge').textContent = `${c2}/4`;
+      document.getElementById('s3-sub-badge').textContent = `${c3}/4`;
+      document.getElementById('tab5-progress-text').innerHTML = `${pct}% <span class="text-xs text-stone-500">(${totalDone}/${totalItems})</span>`;
+
+      // 更新四枚數位徽章解鎖狀態
+      updateBadgeCard(1, c1 === 3, 'bg-brick-light border-brick text-stone-900', 'bg-brick text-white', '🎉 已解鎖｜第 1 節達標');
+      updateBadgeCard(2, c2 === 4, 'bg-circuit-light border-circuit text-stone-900', 'bg-circuit text-white', '🎉 已解鎖｜第 2 節達標');
+      updateBadgeCard(3, c3 === 4, 'bg-purple-100 border-purple-600 text-stone-900', 'bg-purple-600 text-white', '🎉 已解鎖｜第 3 節達標');
+      updateBadgeCard(4, totalDone === 11, 'bg-amber-100 border-amber-500 text-stone-900 shadow-lg', 'bg-amber-500 text-white', '👑 已解鎖｜100% 榮譽達成');
+
+      // 100% 結業證書展開
+      const certPanel = document.getElementById('certificate-panel');
+      if (totalDone === 11) {
+        certPanel.classList.remove('hidden');
+        const infoParts = [state.stuClass, state.stuSeat ? `${state.stuSeat}號` : '', state.stuName].filter(Boolean);
+        document.getElementById('cert-student-info').textContent = infoParts.length > 0 ? infoParts.join(' ') : '五年級創客小當家';
+      } else {
+        certPanel.classList.add('hidden');
+      }
+    }
+
+    function updateBadgeCard(num, unlocked, activeCardCls, activeTagCls, unlockedText) {
+      const card = document.getElementById(`badge-card-${num}`);
+      const icon = document.getElementById(`badge-icon-${num}`);
+      const tag = document.getElementById(`badge-tag-${num}`);
+      if (!card || !icon || !tag) return;
+
+      if (unlocked) {
+        card.className = `rounded-3xl p-5 border-2 transition-all duration-300 flex flex-col items-center text-center animate-unlock ${activeCardCls}`;
+        icon.className = 'w-16 h-16 rounded-2xl bg-white flex items-center justify-center text-3xl mb-3 shadow';
+        tag.className = `px-2.5 py-0.5 rounded-full text-[11px] font-black mb-1 ${activeTagCls}`;
+        tag.textContent = unlockedText;
+      } else {
+        card.className = 'rounded-3xl p-5 border-2 transition-all duration-300 bg-stone-100 border-stone-300 text-stone-500 flex flex-col items-center text-center';
+        icon.className = 'w-16 h-16 rounded-2xl bg-stone-200 flex items-center justify-center text-3xl mb-3 shadow-inner';
+        tag.className = 'px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-600 text-[11px] font-black mb-1';
+        const defaultHints = ['', '未解鎖（需完成第 1 節）', '未解鎖（需完成第 2 節）', '未解鎖（需完成第 3 節）', '未解鎖（需 100% 全過關）'];
+        tag.textContent = defaultHints[num];
+      }
+    }
+
+    // 重設確認對話框控制
+    function openResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function confirmResetAll() {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==================== 網頁載入初始化 ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+
+      // 綁定 Tab 3 學生基本資料欄位
+      const wsClass = document.getElementById('ws-class');
+      const wsSeat = document.getElementById('ws-seat');
+      const wsName = document.getElementById('ws-name');
+      const wsGroup = document.getElementById('ws-group');
+
+      wsClass.value = state.stuClass;
+      wsSeat.value = state.stuSeat;
+      wsName.value = state.stuName;
+      wsGroup.value = state.stuGroup;
+
+      wsClass.addEventListener('input', e => { state.stuClass = e.target.value; saveState(false); });
+      wsSeat.addEventListener('input', e => { state.stuSeat = e.target.value; saveState(false); });
+      wsName.addEventListener('input', e => { state.stuName = e.target.value; saveState(false); });
+      wsGroup.addEventListener('input', e => { state.stuGroup = e.target.value; saveState(false); });
+
+      initLedMatrix();
+      renderWorksheetDishes();
+      renderBlueprintMatchTable();
+      syncSimListFromWorksheet(false);
+      setSimMode(state.simMode || 'test');
+      renderChecklistsAndBadges();
+      selectPlanView(state.planView || 1);
+      switchTab(state.activeTab || 'tab1');
+    });
+  </script>
+</body>
+</html>
